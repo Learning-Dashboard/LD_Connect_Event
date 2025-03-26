@@ -15,10 +15,24 @@ from flask import Blueprint, request, jsonify
 from datasources.taiga_handler import parse_taiga_event
 from database.mongo_client import get_collection
 
+from utils.verify_signature_taiga import verify_taiga_signature
+
+
 taiga_bp = Blueprint("taiga_bp", __name__)
+
+
+contra="REDACTED"
+
 
 @taiga_bp.route("/webhook/taiga", methods=["POST"])
 def taiga_webhook():
+    
+    #secret = current_app.config.get("GITHUB_WEBHOOK_SECRET", "").encode() #To get from .env
+    secret=contra.encode()
+    if not verify_taiga_signature(request, secret):
+        return jsonify({"error": "Invalid Signature"}), 403  
+    
+    
     raw_payload = request.json
     if not raw_payload:
         return jsonify({"error": "No JSON"}), 400
