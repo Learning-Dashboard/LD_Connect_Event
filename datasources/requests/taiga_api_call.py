@@ -22,8 +22,15 @@ def milestone_stats(project_id: str, milestone_id: str, prj: str):
 
     user = resolve(prj, "taiga_user")
     psw  = resolve(prj, "taiga_password")
+    print(user, psw)
+    if user and psw:
+        token = get_taiga_token(user, psw)
+        headers = {"Authorization": f"Bearer {token}"}
+        print("Using Taiga credentials for project:", prj)
+    else:
+        headers = {}
+        print("Warning: No Taiga credentials found for project:", prj)
     
-    headers = {"Authorization": f"Bearer {get_taiga_token(user, psw)}"}
     url = f"https://api.taiga.io/api/v1/milestones/{milestone_id}/stats"
     r   = requests.get(url, params={"project": project_id}, headers=headers, timeout=(1, 5))
     r.raise_for_status()
