@@ -99,9 +99,9 @@ docker compose up -d --build ld_connect
 * Behind Nginx / Traefik, route
   `https://<your-domain>/webhook/{github|taiga|excel}` → `ld_connect:5000`
 
-Before building or starting the service, make sure
-`config_files/credentials_config.json` exists. It is used during local image builds
-and can also be provided at runtime through the `./config_files` mount.
+Before starting the service, make sure `config_files/credentials_config.json` exists.
+It is only provided at runtime, through the `./config_files` mount: `.dockerignore`
+keeps it out of the image.
 See [Per-subject credentials](#per-subject-credentials) for its content.
 
 ---
