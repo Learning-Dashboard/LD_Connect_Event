@@ -19,7 +19,6 @@ class TestCreateApp:
         bp_names = [bp.name for bp in flask_app.iter_blueprints()]
         assert "github_bp" in bp_names
         assert "taiga_bp" in bp_names
-        assert "excel_bp" in bp_names
 
     def test_github_webhook_route_exists(self, flask_app):
         rules = [rule.rule for rule in flask_app.url_map.iter_rules()]
@@ -29,9 +28,9 @@ class TestCreateApp:
         rules = [rule.rule for rule in flask_app.url_map.iter_rules()]
         assert "/webhook/taiga" in rules
 
-    def test_excel_webhook_route_exists(self, flask_app):
-        rules = [rule.rule for rule in flask_app.url_map.iter_rules()]
-        assert "/webhook/excel" in rules
+    def test_excel_webhook_route_is_gone(self, client):
+        assert client.post("/webhook/excel?prj=P", json={}).status_code == 404
+        assert client.post("/webhooks/webhook/excel?prj=P", json={}).status_code == 404
 
     def test_health_route_exists(self, flask_app):
         rules = [rule.rule for rule in flask_app.url_map.iter_rules()]

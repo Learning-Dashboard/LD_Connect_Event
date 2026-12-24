@@ -4,6 +4,30 @@ import json
 import pytest
 from unittest.mock import patch
 
+from config.settings import LD_API_KEY
+
+
+@pytest.fixture
+def client(client):
+    """Test client that sends the API key, as the Admin Tool does."""
+    client.environ_base["HTTP_X_LD_API_KEY"] = LD_API_KEY
+    return client
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-LD-API-Key": "wrong"}, {"X-LD-API-Key": "clau-\u00e8"}])
+@pytest.mark.parametrize(
+    "method, path",
+    [
+        ("GET", "/admin/recovery/status/some-job"),
+        ("POST", "/admin/recovery/team"),
+        ("POST", "/admin/recovery/github"),
+        ("POST", "/admin/recovery/taiga"),
+    ],
+)
+def test_recovery_requires_the_api_key(flask_app, method, path, headers):
+    response = flask_app.test_client().open(path, method=method, json={}, headers=headers)
+    assert response.status_code == 401
+
 
 # ── Fixture: run background tasks synchronously ───────────────────────────────
 

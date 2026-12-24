@@ -43,6 +43,9 @@ GITHUB_API_URL = os.getenv("GITHUB_API_URL", "https://api.github.com")
 
 TAIGA_SIGNATURE_KEY = _require_env("TAIGA_SIGNATURE_KEY")
 
+# Service-to-service key: required on /admin/* and sent to LD Eval
+LD_API_KEY = _require_env("LD_API_KEY")
+
 # Taiga used by subjects whose taiga_api_url / taiga_auth_url are empty in the
 # credentials config. Only required when at least one subject falls back.
 # TAIGA_FALLBACK_AUTH_URL is the full login endpoint (…/api/v1/auth).

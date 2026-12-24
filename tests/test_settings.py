@@ -11,6 +11,7 @@ import config.settings as settings_mod
 REQUIRED_ENV = {
     "GITHUB_SIGNATURE_KEY": "gs",
     "TAIGA_SIGNATURE_KEY": "ts",
+    "LD_API_KEY": "lk",
 }
 REMOVED_SETTINGS = (
     "GITHUB_TOKEN",

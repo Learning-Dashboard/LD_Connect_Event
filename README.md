@@ -1,7 +1,7 @@
 # LD Connect – Event Ingestion Service
 
 **LD Connect** is the entry point of the Learning Dashboard pipeline.
-Whenever a student pushes to **GitHub**, edits a task on **Taiga**, or logs effort in **Google Sheets**, the event first reaches this service. LD Connect
+Whenever a student pushes to **GitHub** or edits a task on **Taiga**, the event first reaches this service. LD Connect
 
 1. **Authenticates** the webhook (HMAC signatures)
 2. **Normalises** the payload to a common schema
@@ -31,10 +31,8 @@ Whenever a student pushes to **GitHub**, edits a task on **Taiga**, or logs effo
 └──────────────┘             │              │
 ┌──────────────┐             │              │
 │  Taiga       │───POST────▶ │  LD Connect  │──┐  POST /api/event
-└──────────────┘             │              │  │
-┌──────────────┐             │              │  │
-│  GoogleSheet │───POST────▶│              │  │  (notify)
-└──────────────┘             └──────────────┘  │
+└──────────────┘             │              │  │  (notify)
+                             └──────────────┘  │
                                                ▼
                                        ┌─────────────┐
                                        │   LD Eval   │
@@ -50,7 +48,7 @@ ldconnect/
 ├─ config/           # secrets, logging, settings
 ├─ config_files/     # teacher‑editable JSON (per‑subject credentials)
 ├─ database/         # pooled Mongo client
-├─ datasources/      # GitHub / Taiga / Excel handlers
+├─ datasources/      # GitHub / Taiga handlers
 ├─ routes/           # Blueprint per source + HMAC helpers
 ├─ utils/            # CLIs, recovery & admin scripts
 ├─ recovery/         # Back‑fill utilities (GitHub, Taiga)
@@ -97,7 +95,10 @@ docker compose up -d --build ld_connect
 * Exposes the service on port **5000** inside the container
 * Mounts `./config_files` into `/app/config_files` as read-only
 * Behind Nginx / Traefik, route
-  `https://<your-domain>/webhook/{github|taiga|excel}` → `ld_connect:5000`
+  `https://<your-domain>/webhook/{github|taiga}` → `ld_connect:5000`.
+  Do not publish `/admin/*`: only the Admin Tool uses it, inside the Docker network.
+  If the proxy forwards every path, block it, for example in Nginx with
+  `location ^~ /admin/ { return 404; }`
 
 Before starting the service, make sure `config_files/credentials_config.json` exists.
 It is only provided at runtime, through the `./config_files` mount: `.dockerignore`
@@ -116,6 +117,7 @@ See [Per-subject credentials](#per-subject-credentials) for its content.
 | `GITHUB_SIGNATURE_KEY` | yes | HMAC key for GitHub signatures |
 | `GITHUB_API_URL` | no | GitHub API URL (default `https://api.github.com`) |
 | `TAIGA_SIGNATURE_KEY` | yes | HMAC key for Taiga signatures |
+| `LD_API_KEY` | yes | Shared service-to-service key, required on `/admin/*` and sent to LD Eval as `X-LD-API-Key` |
 | `TAIGA_FALLBACK_API_URL` | see below | API URL of the fallback Taiga, e.g. `https://api.taiga.io/api/v1` |
 | `TAIGA_FALLBACK_AUTH_URL` | see below | Login endpoint of the fallback Taiga, e.g. `https://api.taiga.io/api/v1/auth` |
 | `TAIGA_FALLBACK_USERNAME` | see below | User of the fallback Taiga |
@@ -223,11 +225,12 @@ Requires headers `X-Hub-Signature` **and** `X-Hub-Signature-256`.
 Receives Taiga events.
 Requires header `X-Taiga-Webhook-Signature`.
 
-### `POST /webhook/excel`
+### `/admin/recovery/*`
 
-Receives Google Sheets JSON payloads created by the Apps Script add‑on.
+Used by the Admin Tool to recover the data of a team.
+Requires header `X-LD-API-Key` with the value of `LD_API_KEY`; otherwise `401`.
 
-Optional query parameters for all endpoints:
+Optional query parameters for the webhooks:
 
 | Param | Example | Purpose |
 | --- | --- | --- |

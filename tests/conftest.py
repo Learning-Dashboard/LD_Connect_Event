@@ -9,6 +9,7 @@ import pytest
 # ── Set required env vars BEFORE any application module is imported ──────────
 os.environ.setdefault("GITHUB_SIGNATURE_KEY", "test-github-secret")
 os.environ.setdefault("TAIGA_SIGNATURE_KEY", "test-taiga-secret")
+os.environ.setdefault("LD_API_KEY", "test-ld-api-key")
 os.environ.setdefault("MONGO_HOST", "localhost")
 os.environ.setdefault("MONGO_PORT", "27017")
 os.environ.setdefault("MONGO_DB", "testdb")
@@ -302,21 +303,4 @@ def taiga_related_userstory_payload():
             "finished_date": "2025-07-01T12:00:00Z",
             "assigned_to": {"username": "dev1"},
         },
-    }
-
-
-@pytest.fixture
-def excel_payload():
-    """Minimal Excel webhook payload."""
-    return {
-        "timestamp": "2025-06-15T10:00:00",
-        "iteration": "Sprint 1",
-        "date": "2025-06-15",
-        "duration": 2.5,
-        "activity": "Desenvolupament",
-        "comment": "Worked on feature X",
-        "epic": "Epic 1",
-        "members": ["Alice", "Bob", ""],
-        "memberHours": [3, 2],
-        "configRange": [0, 0, 0, 0, 5, 0, 0, 0],
     }

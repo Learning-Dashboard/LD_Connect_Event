@@ -7,6 +7,8 @@ import logging
 from flask import Blueprint, jsonify, request
 
 from config.credentials_loader import get_github_token, get_taiga_context
+from config.settings import LD_API_KEY
+from routes.verify_signature.verify_api_key import verify_api_key
 from utils.recovery.github_recovery import collect_github, parse_dt, get_organization_repos, github_headers
 from utils.recovery.taiga_recovery import main as taiga_recovery_main
 from utils.recovery.job_store import create_job, append_step, finish_job, get_job
@@ -145,6 +147,13 @@ def _bg_recovery(job_id, *steps):
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+
+@recovery_bp.before_request
+def require_api_key():
+    if not verify_api_key(request, LD_API_KEY):
+        logger.warning("Recovery request without a valid API key.")
+        return jsonify({"error": "Missing or invalid Learning Dashboard API key"}), 401
+
 
 @recovery_bp.route("/admin/recovery/status/<job_id>", methods=["GET"])
 def get_recovery_status(job_id):
