@@ -3,6 +3,9 @@ import re
 from datasources.requests.github_api_call import fetch_commit_stats
 from utils.datetime_utils import to_madrid_local
 
+# SHA-1, or SHA-256 in the repositories that use it
+COMMIT_SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+
 
 def parse_github_event(raw_payload: Dict, prj: str) -> Dict:
     """
@@ -49,6 +52,9 @@ def parse_github_push_event(raw_payload: Dict, prj: str) -> Dict:
     for c in raw_payload.get("commits", []):
         # Basic fields from the commit
         commit_sha = c.get("id")
+        # Used in the MongoDB filter and in the GitHub API URL
+        if not isinstance(commit_sha, str) or not COMMIT_SHA.fullmatch(commit_sha):
+            return {"error": "Invalid commit id"}
         commit_url = c.get("url", "")
         message = c.get("message", "")
         # get timestamp of comit in the hour in spain

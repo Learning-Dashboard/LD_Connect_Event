@@ -57,6 +57,12 @@ def taiga_webhook():
     else:
         return jsonify({"status": "ignored", "reason": "unsupported type"}), 200
 
+    # The ID is used in the MongoDB filters: Taiga IDs are integers, anything else
+    # (for example an object with query operators) is rejected
+    if id and type(id) is not int:
+        logger.warning("Taiga webhook with an invalid object ID.")
+        return jsonify({"error": "Invalid object ID"}), 400
+
     coll = get_collection(collection_name)
 
     # Handle the deletion of a document before we parse the payload, to avoid data errors

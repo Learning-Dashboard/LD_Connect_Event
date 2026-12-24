@@ -107,8 +107,8 @@ def github_push_payload():
         },
         "commits": [
             {
-                "id": "abc123def456",
-                "url": "https://github.com/TestOrg/test-repo/commit/abc123def456",
+                "id": "a" * 40,
+                "url": "https://github.com/TestOrg/test-repo/commit/" + "a" * 40,
                 "message": "fix: resolve task #42 issue",
                 "timestamp": "2025-06-15T10:30:00Z",
                 "author": {
