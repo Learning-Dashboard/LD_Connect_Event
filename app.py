@@ -1,11 +1,11 @@
 from flask import Flask, jsonify
 from routes.github_routes import github_bp
 from routes.taiga_routes import taiga_bp
-from routes.excel_routes import excel_bp
 from routes.recovery_routes import recovery_bp
 from config.credentials_loader import (
     CredentialsConfigError,
     ProjectCredentialsNotFoundError,
+    validate_config,
     validate_config_file,
 )
 from config.logger_config import setup_logging
@@ -47,10 +47,14 @@ def _register_error_handlers(app: Flask) -> None:
 def _log_credentials_config_status() -> None:
     try:
         config_path = validate_config_file()
+        problems = validate_config()
     except CredentialsConfigError as exc:
         logger.warning("%s", exc)
-    else:
-        logger.info("Using credentials config at %s", config_path)
+        return
+
+    logger.info("Using credentials config at %s", config_path)
+    for problem in problems:
+        logger.warning("Credentials config problem: %s", problem)
 
 
 def create_app():
@@ -63,12 +67,10 @@ def create_app():
     # Register  blueprint routes
     app.register_blueprint(github_bp)
     app.register_blueprint(taiga_bp)
-    app.register_blueprint(excel_bp)
     app.register_blueprint(recovery_bp)
 
     app.register_blueprint(github_bp, url_prefix="/webhooks", name="github_bp_prefixed")
     app.register_blueprint(taiga_bp, url_prefix="/webhooks", name="taiga_bp_prefixed")
-    app.register_blueprint(excel_bp, url_prefix="/webhooks", name="excel_bp_prefixed")
     _register_error_handlers(app)
     _log_credentials_config_status()
     logger.info("Flask created and Blueprints registered successfully.")

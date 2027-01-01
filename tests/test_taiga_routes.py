@@ -5,6 +5,26 @@ import hmac
 import json
 from unittest.mock import patch, MagicMock
 
+import pytest
+
+
+@pytest.mark.parametrize("object_id", [{"$ne": None}, {"$gt": 0}, [1, 2], "99", True, 1.5])
+@pytest.mark.parametrize("action", ["delete", "create", "change"])
+@pytest.mark.parametrize("event_type", ["userstory", "relateduserstory", "task", "issue", "epic"])
+@patch("routes.taiga_routes.notify_eval_push")
+@patch("routes.taiga_routes.get_collection")
+@patch("routes.taiga_routes.verify_taiga_signature", return_value=True)
+def test_object_id_that_is_not_an_integer_is_rejected(
+    mock_verify, mock_coll, mock_notify, client, event_type, action, object_id
+):
+    payload = {"type": event_type, "action": action, "data": {"id": object_id}}
+
+    response = client.post("/webhook/taiga?prj=P", json=payload)
+
+    assert response.status_code == 400
+    mock_coll.assert_not_called()
+    mock_notify.assert_not_called()
+
 
 class TestTaigaWebhook:
     def _post(self, client, payload, prj="TestPrj", quality_model="default"):

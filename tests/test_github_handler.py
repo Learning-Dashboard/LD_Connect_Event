@@ -2,6 +2,8 @@
 
 from unittest.mock import patch
 
+import pytest
+
 
 class TestParseGithubEvent:
     @patch(
@@ -41,6 +43,20 @@ class TestParseGithubEvent:
         assert result["event"] == "deployment"
 
 
+@pytest.mark.parametrize(
+    "commit_id",
+    [None, 123, {"$ne": None}, ["a" * 40], "abc123", "a" * 40 + "\n", "../" + "a" * 40, "g" * 40],
+)
+@patch("datasources.github_handler.fetch_commit_stats")
+def test_push_with_invalid_commit_id_is_rejected(mock_stats, github_push_payload, commit_id):
+    from datasources.github_handler import parse_github_push_event
+
+    github_push_payload["commits"][0]["id"] = commit_id
+
+    assert parse_github_push_event(github_push_payload, "P") == {"error": "Invalid commit id"}
+    mock_stats.assert_not_called()
+
+
 class TestParseGithubPushEvent:
     @patch(
         "datasources.github_handler.fetch_commit_stats",
@@ -67,7 +83,7 @@ class TestParseGithubPushEvent:
         result = parse_github_push_event(github_push_payload, "TestPrj")
         commit = result["commits"][0]
 
-        assert commit["sha"] == "abc123def456"
+        assert commit["sha"] == "a" * 40
         assert commit["user"]["login"] == "devuser"
         assert commit["user"]["name"] == "Dev User"
         assert commit["user"]["email"] == "dev@example.com"
@@ -101,7 +117,7 @@ class TestParseGithubPushEvent:
             "sender": {},
             "commits": [
                 {
-                    "id": "sha1",
+                    "id": "b" * 40,
                     "url": "",
                     "message": "Implementar tasca #99",
                     "timestamp": "2025-06-15T10:30:00Z",
@@ -127,7 +143,7 @@ class TestParseGithubPushEvent:
             "sender": {},
             "commits": [
                 {
-                    "id": "sha1",
+                    "id": "b" * 40,
                     "url": "",
                     "message": "Working on a task",
                     "timestamp": "2025-06-15T10:30:00Z",
@@ -153,7 +169,7 @@ class TestParseGithubPushEvent:
             "sender": {},
             "commits": [
                 {
-                    "id": "sha1",
+                    "id": "b" * 40,
                     "url": "",
                     "message": "fix a bug",
                     "timestamp": "2025-06-15T10:30:00Z",
@@ -217,7 +233,7 @@ class TestParseGithubPushEvent:
             "sender": {"login": "merger"},
             "commits": [
                 {
-                    "id": "mergesha",
+                    "id": "c" * 40,
                     "url": "",
                     "message": "Merge pull request #20 from Org/feature-branch",
                     "timestamp": "2025-06-15T10:30:00Z",
@@ -242,7 +258,7 @@ class TestParseGithubPushEvent:
             "sender": {"login": "devuser"},
             "commits": [
                 {
-                    "id": "regularsha",
+                    "id": "d" * 40,
                     "url": "",
                     "message": "fix: resolve task #5",
                     "timestamp": "2025-06-15T10:30:00Z",

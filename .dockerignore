@@ -1,6 +1,8 @@
 # Environment and secrets
 .env
 *.env
+config_files/credentials_config*.json
+!config_files/credentials_config.example.json
 
 # Version control
 .git/

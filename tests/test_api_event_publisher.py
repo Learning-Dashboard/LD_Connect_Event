@@ -23,6 +23,12 @@ class TestNotifyEvalPush:
         assert sent_data["author_login"] == "devuser"
         assert sent_data["quality_model"] == "default"
 
+    def test_sends_the_api_key(self):
+        from config.settings import LD_API_KEY
+        from routes.API_publisher.API_event_publisher import _session
+
+        assert _session.headers["X-LD-API-Key"] == LD_API_KEY
+
     @patch("routes.API_publisher.API_event_publisher._session.post")
     def test_network_error_does_not_raise(self, mock_post):
         import requests as req

@@ -217,4 +217,5 @@ __marimo__/
 
 # custom
 config_files/credentials_config.json
+.gitleaks-baseline.json
 .vscode/mcp.json

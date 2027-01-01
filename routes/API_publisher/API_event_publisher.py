@@ -3,12 +3,16 @@ from requests.adapters import HTTPAdapter
 import os
 import logging
 
+from config.settings import LD_API_KEY
+from routes.verify_signature.verify_api_key import LD_API_KEY_HEADER
+
 logger = logging.getLogger(__name__)
 
 _session = requests.Session()
 _adapter = HTTPAdapter(pool_connections=2, pool_maxsize=5)
 _session.mount("http://", _adapter)
 _session.mount("https://", _adapter)
+_session.headers.update({LD_API_KEY_HEADER: LD_API_KEY})
 
 
 def notify_eval_push(
